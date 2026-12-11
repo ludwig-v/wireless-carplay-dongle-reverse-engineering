@@ -18,8 +18,10 @@ The working configuration provides:
 - MFi authentication through the vendor I2C/DCP interfaces;
 - the vendor `ttyLogFile0` console and matching loadable modules.
 
-Only the Realtek RTL8822BS Wi-Fi/Bluetooth chipset is supported by this build.
-Do not use it on BCM, Marvell, RTL8822CS, or other Carlinkit variants.
+Only the Realtek RTL8822BS Wi-Fi/Bluetooth chipset is supported by this build
+as-is. Broadcom BCM4335 units need the additions in `broadcom/` (see
+`broadcom/README.md`). Do not use it on Marvell, RTL8822CS, or other Carlinkit
+variants.
 
 The Android Auto gadget modules used by U2AC and U2AW products have not been
 reconstructed. This bundle targets U2W wireless CarPlay hardware and does not
