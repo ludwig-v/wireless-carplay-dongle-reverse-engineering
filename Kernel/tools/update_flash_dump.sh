@@ -38,6 +38,13 @@ INSTALL_HCIATTACH_MARKER_COMPAT=${INSTALL_HCIATTACH_MARKER_COMPAT:-0}
 SANITIZE_ROOTFS=${SANITIZE_ROOTFS:-1}
 KERNEL_DTB=${KERNEL_DTB:-}
 KERNEL_MTDPARTS_DEVICE=${KERNEL_MTDPARTS_DEVICE:-}
+# Optional executable run as "$ROOTFS_HOOK <rootfs-dir> <kernel-release>" on the
+# extracted rootfs after the modules are installed, before mkfs.jffs2
+# (e.g. broadcom/rootfs_hook_bcm.sh).
+ROOTFS_HOOK=${ROOTFS_HOOK:-}
+# Broadcom donors have no /lib/firmware/rtlbt/rtl8822_ko.tar.gz; set to 0 to
+# create an empty one instead of stopping.
+REQUIRE_RTL8822_ARCHIVE=${REQUIRE_RTL8822_ARCHIVE:-1}
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOTFS_OVERLAY="$SCRIPT_DIR/../new-files/rootfs"
 BASE_PRE_ROOTFS_IMAGE=${BASE_PRE_ROOTFS_IMAGE:-"$SCRIPT_DIR/carlinkit-base-pre-rootfs.bin"}
@@ -426,10 +433,14 @@ fi
     echo "Error: /script/ko.tar.gz was not found in the rootfs" >&2
     exit 1
 }
-[[ -f "$WORKDIR/rootfs/lib/firmware/rtlbt/rtl8822_ko.tar.gz" ]] || {
-    echo "Error: RTL8822 module archive was not found in the rootfs" >&2
-    exit 1
-}
+if (( REQUIRE_RTL8822_ARCHIVE )); then
+    [[ -f "$WORKDIR/rootfs/lib/firmware/rtlbt/rtl8822_ko.tar.gz" ]] || {
+        echo "Error: RTL8822 module archive was not found in the rootfs" >&2
+        exit 1
+    }
+else
+    mkdir -p "$WORKDIR/rootfs/lib/firmware/rtlbt"
+fi
 
 # Install reproducible userspace diagnostics after extracting the vendor
 # filesystem. The overlay is intentionally additive: vendor startup scripts
@@ -514,6 +525,10 @@ if (( INSTALL_MODULE_TREE )); then
 
     while IFS= read -r module; do
         [[ -n "$module" ]] || continue
+        # Since Linux 6.2, modules.order lists the .o objects; install the
+        # linked .ko under kernel/ as modules.dep expects.
+        module=${module%.o}; module=${module%.ko}.ko
+        module=kernel/${module#kernel/}
         source_module=${module#kernel/}
         [[ -f "$KERNEL_BUILD/$source_module" ]] || {
             echo "Error: modules.order entry is missing: $KERNEL_BUILD/$source_module" >&2
@@ -525,13 +540,23 @@ if (( INSTALL_MODULE_TREE )); then
         chmod 0644 "$MODULE_ROOT/$module"
     done < "$KERNEL_BUILD/modules.order"
 
-    cp "$KERNEL_BUILD/modules.order" "$MODULE_ROOT/modules.order"
+    sed -e 's#\.o$#.ko#' -e 's#^kernel/##' -e 's#^#kernel/#' \
+        "$KERNEL_BUILD/modules.order" > "$MODULE_ROOT/modules.order"
     cp "$KERNEL_BUILD/modules.builtin" "$MODULE_ROOT/modules.builtin"
     chmod 0644 "$MODULE_ROOT/modules.order" "$MODULE_ROOT/modules.builtin"
+    if [[ -f "$KERNEL_BUILD/modules.builtin.modinfo" ]]; then
+        cp "$KERNEL_BUILD/modules.builtin.modinfo" "$MODULE_ROOT/"
+        chmod 0644 "$MODULE_ROOT/modules.builtin.modinfo"
+    fi
     depmod -b "$WORKDIR/rootfs" "$KERNEL_RELEASE"
 fi
 else
     echo "  preserving vendor module archives and /lib/modules tree"
+fi
+
+if [[ -n "$ROOTFS_HOOK" ]]; then
+    echo "[5b/7] Running rootfs hook: $ROOTFS_HOOK"
+    "$ROOTFS_HOOK" "$WORKDIR/rootfs" "$KERNEL_RELEASE"
 fi
 
 echo "[6/7] Rebuilding and validating the JFFS2 rootfs"
