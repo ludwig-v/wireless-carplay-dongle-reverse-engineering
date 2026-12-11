@@ -1,4 +1,8 @@
-cb30bdd519b10db598473e33ac5ca7e6334f6cee29f88441e91602e4bd40452c  ./README.md
+9efb7a860eab223d0456bc59e10249b45235f0cf459dc06bdbac72f0239d985e  ./README.md
+331ace4ade7406a7d21e0bb929e3cc82a791594ab5a54d47e31f010014938c4d  ./broadcom/README.md
+ec44d8ecbcd1fcea3ea75ea6945524aabd842549dd109f3e6be4051c3bcf6789  ./broadcom/bcm4335.config
+a3932e4bc4db0d4a4cf7b1f65e3a6e5a8040cbd259282b3f266bef16ee95ff9d  ./broadcom/hotplug.sh
+708318cdcb8945e3cd6d425e040e9f27589842a2a6c4a255d1593cb54b840819  ./broadcom/rootfs_hook_bcm.sh
 4016680146cda2ab535b3f506775f0fc0e801f1286c8068214752e031ab06a5a  ./config/imx6ull-carlinkit-6.18.config
 1f6af73fbd5adf5631d0e9507ab8a2276a5b1f9cffae6c3a300576b19cc01f0b  ./new-files/arch/arm/boot/dts/nxp/imx/imx6ull-carlinkit.dts
 31c251e22be868c08bf9ac24ee7d0f891653b252225b082bd59f1db63f833a57  ./new-files/drivers/bluetooth/rtkbt/Kconfig
@@ -505,4 +509,4 @@ fffd3c523938653057d7ac396e66688e2643eeccccb81220f5044f37e2ba2b1c  ./patches/0026
 a6ba2bdb36e72aa82986afbd6a842916b09c386717a5a7e086e5d08082de846f  ./patches/series
 0e5e39d0e8eb385015770accf4390e9e5636dfe72084b82491ad5df42190f277  ./tools/carlinkit-base-pre-rootfs.bin
 b2b004b6ed2b3bf4be9efc9cb8eb9a69dda59c9d32b3ae65ad5c3812ea9715cc  ./tools/extract_environment_dtb.py
-7ab3df7882e6677c58e58799635816b0f1d376cad7951a86efa61e0cdfbc195c  ./tools/update_flash_dump.sh
+5fc4b65c1f2e385267e6179c756a2e97acac9a1858965915ef5e1904e4a6f71e  ./tools/update_flash_dump.sh
